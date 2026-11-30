@@ -10,9 +10,7 @@ def laundry_room_water_leak() -> None:
     _send_leak_alert("Laundry Room")
 
 
-@state_change_trigger(
-    binary_sensor.dishwasher_water_leak_sensor_water_leak, from_state=OFF, to_state=ON
-)
+@state_change_trigger(binary_sensor.dishwasher_water_leak, from_state=OFF, to_state=ON)
 def dishwasher_water_leak() -> None:
     _send_leak_alert("Dishwasher")
 

@@ -12,9 +12,7 @@ from .. import water_leak
 
 LEAK_SENSORS = [
     pytest.param(binary_sensor.laundry_room_water_leak, "Laundry Room", id="laundry_room"),
-    pytest.param(
-        binary_sensor.dishwasher_water_leak_sensor_water_leak, "Dishwasher", id="dishwasher"
-    ),
+    pytest.param(binary_sensor.dishwasher_water_leak, "Dishwasher", id="dishwasher"),
 ]
 
 
