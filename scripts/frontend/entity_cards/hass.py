@@ -14,13 +14,14 @@ from maestro.triggers import (
 from maestro.utils import IntervalSeconds, local_now, resolve_timestamp
 
 from registry import maestro, sensor, update
-from scripts.frontend.common.entity_card import EntityCardAttributes
+from scripts.frontend.common.entity_card import EntityCardAttributes, RowColor
 from scripts.frontend.common.icons import Icon
 
 card = maestro.entity_card_6
 
 ZWAVE_CHECK_JOB_ID = "post_startup_zwave_check"
 CARD_ICON = Icon.SERVER
+RESOURCE_ALERT_PERCENT = 80
 
 
 @hass_trigger(HassEvent.STARTUP)
@@ -80,22 +81,28 @@ def set_row_1() -> None:
 
 @cron_trigger("* * * * *")
 def set_resource_rows() -> None:
+    row_2_value, row_2_color = format_percent_pair(
+        sensor.system_monitor_processor_use,
+        sensor.system_monitor_memory_usage,
+    )
+    row_3_value, row_3_color = format_percent_pair(
+        sensor.system_monitor_disk_usage,
+        sensor.system_monitor_swap_usage,
+    )
     card.update(
-        row_2_value=format_percent_pair(
-            sensor.system_monitor_processor_use,
-            sensor.system_monitor_memory_usage,
-        ),
-        row_3_value=format_percent_pair(
-            sensor.system_monitor_disk_usage,
-            sensor.system_monitor_swap_usage,
-        ),
+        row_2_value=row_2_value,
+        row_2_color=row_2_color,
+        row_3_value=row_3_value,
+        row_3_color=row_3_color,
     )
 
 
-def format_percent_pair(first: Sensor, second: Sensor) -> str:
+def format_percent_pair(first: Sensor, second: Sensor) -> tuple[str, RowColor]:
     if any(s.state in [UNKNOWN, UNAVAILABLE] for s in (first, second)):
-        return "Offline"
-    return f"{float(first.state):.0f}% · {float(second.state):.0f}%"
+        return "Offline", RowColor.DEFAULT
+    percents = (float(first.state), float(second.state))
+    color = RowColor.RED if max(percents) >= RESOURCE_ALERT_PERCENT else RowColor.DEFAULT
+    return f"{percents[0]:.0f}% · {percents[1]:.0f}%", color
 
 
 def check_internet_connection() -> bool:

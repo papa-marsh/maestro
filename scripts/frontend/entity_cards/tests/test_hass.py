@@ -8,6 +8,7 @@ from maestro.testing import MaestroTest
 from maestro.utils import local_now
 
 from registry import sensor
+from scripts.frontend.common.entity_card import RowColor
 
 from .. import hass
 
@@ -48,4 +49,21 @@ def test_resource_rows(mt: MaestroTest) -> None:
     hass.set_resource_rows()
 
     assert hass.card.row_2_value == "2% · 49%"
+    assert hass.card.row_2_color == RowColor.DEFAULT
     assert hass.card.row_3_value == "Offline"
+    assert hass.card.row_3_color == RowColor.DEFAULT
+
+
+def test_resource_rows_alert_color(mt: MaestroTest) -> None:
+    """Turn a resource row red when either of its metrics reaches 80%."""
+    mt.set_state(sensor.uptime, local_now().isoformat())
+    mt.set_state(sensor.system_monitor_processor_use, "12")
+    mt.set_state(sensor.system_monitor_memory_usage, "80")
+    mt.set_state(sensor.system_monitor_disk_usage, "79.9")
+    mt.set_state(sensor.system_monitor_swap_usage, "5")
+
+    hass.initialize_card()
+    hass.set_resource_rows()
+
+    assert hass.card.row_2_color == RowColor.RED
+    assert hass.card.row_3_color == RowColor.DEFAULT
