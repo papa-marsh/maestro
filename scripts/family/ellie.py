@@ -14,11 +14,14 @@ BED_LED_BRIGHTNESS_PERCENT = 40
 
 @cron_trigger(hour=19)
 def ellie_bedtime() -> None:
-    switch.ellie_sound_machine.turn_on()
+    if switch.ellie_sound_machine.state == ON:
+        return
+
     light.ellie_bedroom_led.turn_on(
         temperature=BED_LED_TEMPERATURE_KELVIN,
         brightness_percent=BED_LED_BRIGHTNESS_PERCENT,
     )
+    switch.ellie_sound_machine.turn_on()
 
 
 @cron_trigger(hour=8)
