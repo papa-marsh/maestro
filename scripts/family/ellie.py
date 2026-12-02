@@ -8,14 +8,17 @@ from maestro.utils import JobScheduler, Notif, format_duration, local_now
 from registry import binary_sensor, light, person, switch
 
 ELLIE_SOUND_MACHINE_JOB_ID = "ellie_sound_machine_off_after_wakeup"
-BEDTIME_START_HOUR = 17
 BED_LED_TEMPERATURE_KELVIN = 2700
 BED_LED_BRIGHTNESS_PERCENT = 40
 
 
 @cron_trigger(hour=19)
-def ellie_sound_machine_on() -> None:
+def ellie_bedtime() -> None:
     switch.ellie_sound_machine.turn_on()
+    light.ellie_bedroom_led.turn_on(
+        temperature=BED_LED_TEMPERATURE_KELVIN,
+        brightness_percent=BED_LED_BRIGHTNESS_PERCENT,
+    )
 
 
 @cron_trigger(hour=8)
@@ -29,19 +32,6 @@ def toggle_butterfly_light(state_change: StateChangeEvent) -> None:
         switch.butterfly_light.turn_on()
     else:
         switch.butterfly_light.turn_off()
-
-
-@state_change_trigger(switch.ellie_sound_machine, to_state=ON)
-def bed_leds_on_at_bedtime(state_change: StateChangeEvent) -> None:
-    if state_change.time_fired.hour < BEDTIME_START_HOUR:
-        return
-
-    # Light.turn_on always sends rgb_color alongside color_temp_kelvin, which HA rejects
-    light.ellie_bedroom_led.perform_action(
-        "turn_on",
-        color_temp_kelvin=BED_LED_TEMPERATURE_KELVIN,
-        brightness_pct=BED_LED_BRIGHTNESS_PERCENT,
-    )
 
 
 @state_change_trigger(binary_sensor.ellie_bedroom_door, from_state=OFF, to_state=ON)
