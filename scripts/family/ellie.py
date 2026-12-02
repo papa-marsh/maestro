@@ -5,14 +5,20 @@ from maestro.integrations import StateChangeEvent
 from maestro.triggers import cron_trigger, state_change_trigger
 from maestro.utils import JobScheduler, Notif, format_duration, local_now
 
-from registry import binary_sensor, person, switch
+from registry import binary_sensor, light, person, switch
 
 ELLIE_SOUND_MACHINE_JOB_ID = "ellie_sound_machine_off_after_wakeup"
+BED_LED_TEMPERATURE_KELVIN = 2700
+BED_LED_BRIGHTNESS_PERCENT = 40
 
 
 @cron_trigger(hour=19)
-def ellie_sound_machine_on() -> None:
+def ellie_bedtime() -> None:
     switch.ellie_sound_machine.turn_on()
+    light.ellie_bedroom_led.turn_on(
+        temperature=BED_LED_TEMPERATURE_KELVIN,
+        brightness_percent=BED_LED_BRIGHTNESS_PERCENT,
+    )
 
 
 @cron_trigger(hour=8)

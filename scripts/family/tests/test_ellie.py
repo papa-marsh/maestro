@@ -5,7 +5,7 @@ from maestro.integrations import Domain
 from maestro.testing import MaestroTest
 from maestro.utils import local_now
 
-from registry import binary_sensor, person, switch
+from registry import binary_sensor, light, person, switch
 
 from .. import ellie
 
@@ -65,4 +65,17 @@ def test_toggle_butterfly_light(mt: MaestroTest) -> None:
         domain=Domain.SWITCH,
         action="turn_off",
         entity_id=switch.butterfly_light.id,
+    )
+
+
+def test_ellie_bedtime(mt: MaestroTest) -> None:
+    ellie.ellie_bedtime()
+
+    mt.assert_action_called(Domain.SWITCH, "turn_on", entity_id=switch.ellie_sound_machine.id)
+    mt.assert_action_called(
+        Domain.LIGHT,
+        "turn_on",
+        entity_id=light.ellie_bedroom_led.id,
+        color_temp_kelvin=ellie.BED_LED_TEMPERATURE_KELVIN,
+        brightness_pct=ellie.BED_LED_BRIGHTNESS_PERCENT,
     )
