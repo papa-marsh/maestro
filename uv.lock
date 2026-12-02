@@ -328,7 +328,7 @@ wheels = [
 
 [[package]]
 name = "hass-maestro"
-version = "0.3.1"
+version = "0.3.2"
 source = { registry = "https://pypi.org/simple" }
 dependencies = [
     { name = "aiohttp" },
@@ -340,9 +340,9 @@ dependencies = [
     { name = "sqlalchemy" },
     { name = "structlog" },
 ]
-sdist = { url = "https://files.pythonhosted.org/packages/d4/e3/14e6e10215308b337b32e5266291a0420a4ae5adca888626b9ea759098b6/hass_maestro-0.3.1.tar.gz", hash = "sha256:4d03a9e71c7e010b67e3a7a06e0c1b72f077c0e3cc16a0720526f78e454976ed", size = 144787, upload-time = "2026-12-02T01:34:24.005Z" }
+sdist = { url = "https://files.pythonhosted.org/packages/8a/80/75012345e15d8f6a641876d4fd9d5257a1f9b345856192320d36f5911fd8/hass_maestro-0.3.2.tar.gz", hash = "sha256:ed8f6d73fac71f3d19a2513bdbc026433c048a9d7de782f5fee5adc0a06754bd", size = 145598, upload-time = "2026-12-02T15:53:06.581Z" }
 wheels = [
-    { url = "https://files.pythonhosted.org/packages/53/ac/7084f5ba1550a65952a1c8de9ced75ab7732d50f287016f85411e483b64f/hass_maestro-0.3.1-py3-none-any.whl", hash = "sha256:0b8a688d5e1357d3c39f2dce4fbbd83bb8f4100aff9796b56095f81d16f3243e", size = 94062, upload-time = "2026-12-02T01:34:22.7Z" },
+    { url = "https://files.pythonhosted.org/packages/14/ff/19815f9b78148b200b146c3612595c09efb58370ce140e6077e677b39450/hass_maestro-0.3.2-py3-none-any.whl", hash = "sha256:abb8e54bd3f72c06ec64ade684b909051d06218b8383913f39cfac77bb5f8f1c", size = 94371, upload-time = "2026-12-02T15:53:05.078Z" },
 ]
 
 [package.optional-dependencies]
