@@ -24,7 +24,7 @@ def ellie_bedtime() -> None:
     switch.ellie_sound_machine.turn_on()
 
 
-@cron_trigger(hour=8)
+@cron_trigger(hour=7, minute=30)
 def ellie_sound_machine_off() -> None:
     switch.ellie_sound_machine.turn_off()
 
