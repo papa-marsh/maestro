@@ -44,6 +44,8 @@ def initialize_card() -> None:
     Nyx.parked,
     Nyx.software_update,
     Nyx.battery,
+    Nyx.charger,
+    Nyx.charge_limit,
     Nyx.location,
     Nyx.destination,
     Nyx.lock,
@@ -60,6 +62,8 @@ def update_card() -> None:
 
 
 def _compute_state() -> tuple[str, dict[str, str | bool]]:
+    if any(entity.state in [UNKNOWN, UNAVAILABLE] for entity in [Nyx.parked, Nyx.climate]):
+        return "Offline", {"icon": Icon.CLOUD_OFF_OUTLINE, "active": False}
     if not Nyx.parked.is_on:
         return "Driving", {"icon": Icon.ROAD_VARIANT, "active": True}
     if Nyx.climate.state == Nyx.climate.HVACMode.HEAT_COOL:
@@ -71,7 +75,7 @@ def _compute_state() -> tuple[str, dict[str, str | bool]]:
 
 def _compute_row_1() -> dict[str, str]:
     battery = Nyx.battery.state
-    if battery in [UNKNOWN, UNAVAILABLE]:
+    if battery in [UNKNOWN, UNAVAILABLE] or Nyx.charge_limit.state in [UNKNOWN, UNAVAILABLE]:
         return {"row_1_icon": Icon.BATTERY_UNKNOWN}
 
     icon = battery_icon(

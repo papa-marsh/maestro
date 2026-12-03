@@ -10,6 +10,7 @@ class Icon(StrEnum):
     CAR_ELECTRIC = "mdi:car-electric"
     CAR_ELECTRIC_OUTLINE = "mdi:car-electric-outline"
     CLOUD = "mdi:cloud"
+    CLOUD_OFF_OUTLINE = "mdi:cloud-off-outline"
     CLOUD_OUTLINE = "mdi:cloud-outline"
     CRADLE = "mdi:cradle"
     DOG = "mdi:dog"
