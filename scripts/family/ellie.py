@@ -1,13 +1,12 @@
-from datetime import datetime, timedelta
+from datetime import datetime
 
 from maestro.domains import OFF, ON
 from maestro.integrations import StateChangeEvent
 from maestro.triggers import cron_trigger, state_change_trigger
-from maestro.utils import JobScheduler, Notif, format_duration, local_now
+from maestro.utils import Notif, format_duration
 
 from registry import binary_sensor, light, person, switch
 
-ELLIE_SOUND_MACHINE_JOB_ID = "ellie_sound_machine_off_after_wakeup"
 BED_LED_TEMPERATURE_KELVIN = 2700
 BED_LED_BRIGHTNESS_PERCENT = 40
 
@@ -22,11 +21,6 @@ def ellie_bedtime() -> None:
         brightness_percent=BED_LED_BRIGHTNESS_PERCENT,
     )
     switch.ellie_sound_machine.turn_on()
-
-
-@cron_trigger(hour=7, minute=30)
-def ellie_sound_machine_off() -> None:
-    switch.ellie_sound_machine.turn_off()
 
 
 @state_change_trigger(switch.ellie_sound_machine)
@@ -59,14 +53,3 @@ def ellie_door_opened_at_wakeup(state_change: StateChangeEvent) -> None:
         return
 
     switch.master_sound_machine.turn_off()
-
-    JobScheduler().schedule_job(
-        run_time=local_now() + timedelta(minutes=2),
-        func=ellie_sound_machine_off,
-        job_id=ELLIE_SOUND_MACHINE_JOB_ID,
-    )
-
-
-@state_change_trigger(binary_sensor.ellie_bedroom_door, from_state=ON, to_state=OFF)
-def cancel_ellie_sound_machine_job() -> None:
-    JobScheduler().cancel_job(ELLIE_SOUND_MACHINE_JOB_ID)
