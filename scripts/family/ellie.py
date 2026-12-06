@@ -1,3 +1,4 @@
+from calendar import Day
 from datetime import datetime, timedelta
 
 from maestro.domains import OFF, ON
@@ -24,7 +25,12 @@ def ellie_bedtime() -> None:
     switch.ellie_sound_machine.turn_on()
 
 
-@cron_trigger(hour=7, minute=30)
+@cron_trigger(
+    hour=7,
+    minute=30,
+    day_of_week=[Day.MONDAY, Day.TUESDAY, Day.WEDNESDAY, Day.THURSDAY, Day.FRIDAY],
+)
+@cron_trigger(hour=8, day_of_week=[Day.SATURDAY, Day.SUNDAY])
 def ellie_sound_machine_off() -> None:
     switch.ellie_sound_machine.turn_off()
 

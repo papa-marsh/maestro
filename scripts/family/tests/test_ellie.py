@@ -69,6 +69,8 @@ def test_toggle_butterfly_light(mt: MaestroTest) -> None:
 
 
 def test_ellie_bedtime(mt: MaestroTest) -> None:
+    mt.set_state(switch.ellie_sound_machine, OFF)
+
     ellie.ellie_bedtime()
 
     mt.assert_action_called(Domain.SWITCH, "turn_on", entity_id=switch.ellie_sound_machine.id)
