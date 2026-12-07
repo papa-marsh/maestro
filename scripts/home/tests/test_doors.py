@@ -1,3 +1,4 @@
+import pickle
 from datetime import timedelta
 
 from maestro.domains import OFF, ON, Cover
@@ -5,6 +6,7 @@ from maestro.integrations import Domain
 from maestro.testing import MaestroTest
 
 from registry import binary_sensor, person
+from scripts.common.icons import Icon
 
 from .. import doors
 
@@ -29,6 +31,16 @@ def test_send_notifications(mt: MaestroTest) -> None:
     doors.send_notifications(test_door, duration)
     mt.assert_action_called(Domain.NOTIFY, person.marshall.notify_action_name)
     mt.assert_action_called(Domain.NOTIFY, person.emily.notify_action_name)
+
+
+def test_send_notifications_icon(mt: MaestroTest) -> None:
+    # Scheduled jobs receive a pickled copy of the door, so the icon must not rely on identity
+    duration = timedelta(minutes=10)
+    for door, icon in [(doors.GARAGE_STALLS[0], Icon.GARAGE_OPEN), (test_door, Icon.DOOR_OPEN)]:
+        doors.send_notifications(pickle.loads(pickle.dumps(door)), duration)  # noqa: S301
+        calls = mt.get_action_calls(Domain.NOTIFY)
+        assert calls[0].kwargs["data"]["notification_icon"] == icon
+        mt.clear_action_calls()
 
 
 def test_door_closed_cancel_notifs(mt: MaestroTest) -> None:

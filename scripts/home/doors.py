@@ -56,7 +56,8 @@ def schedule_notifications(state_change: StateChangeEvent) -> None:
 
 def send_notifications(door: BinarySensor, duration: timedelta) -> None:
     duration_str = format_duration(duration, verbose=True).replace(" 0 minutes", "")
-    icon = Icon.GARAGE_OPEN if door in GARAGE_STALLS else Icon.DOOR_OPEN
+    is_stall = any(door.id == stall.id for stall in GARAGE_STALLS)
+    icon = Icon.GARAGE_OPEN if is_stall else Icon.DOOR_OPEN
     silence_action = Notif.build_action(
         name=SILENCE_NOTIF_ACTION_ID,
         title="Silence",
