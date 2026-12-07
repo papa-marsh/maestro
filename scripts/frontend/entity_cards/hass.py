@@ -14,8 +14,8 @@ from maestro.triggers import (
 from maestro.utils import IntervalSeconds, local_now, resolve_timestamp
 
 from registry import maestro, sensor, update
+from scripts.common.icons import Icon
 from scripts.frontend.common.entity_card import EntityCardAttributes, RowColor
-from scripts.frontend.common.icons import Icon
 
 card = maestro.entity_card_6
 

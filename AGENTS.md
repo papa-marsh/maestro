@@ -70,6 +70,7 @@ Never import from submodules -- everything consumable is re-exported from a top-
 from registry import person, switch, sensor, climate, binary_sensor, cover
 from custom_domains import Thermostat, SonosSpeaker
 from scripts.common.gates import GateManager, gate_check, Gate
+from scripts.common.icons import Icon, NotifColor
 from scripts.config.secrets import USER_ID_TO_PERSON, PERSON_TO_USER_ID
 ```
 
@@ -175,8 +176,18 @@ Notif(
     message="Alert message",
     priority=Notif.Priority.TIME_SENSITIVE,
     tag="unique_tag",
+    image=NotifColor.EMILY.image(Icon.HOME_IMPORT_OUTLINE),
 ).send(person.marshall, person.emily)
 ```
+
+Every notification gets an MDI icon via `image`. `Icon` and `NotifColor` live in `scripts/common/icons.py`; add new `Icon` members there as needed (dashboard entity cards share the same enum).
+
+- **Icon:** depicts what happened (`WASHING_MACHINE` for laundry, `WATER_ALERT` for a leak), not the domain or the recipient. When one function sends several variants, choose the icon per variant (e.g. arriving home vs. leaving a zone).
+- **Color:** follows the person the notification is *about*, not who receives it. "Emily arrived home" sent to Marshall is `NotifColor.EMILY`. A vehicle uses its owner's color (Nyx is Marshall's, Tess is Emily's).
+- **Critical:** `NotifColor.CRITICAL` for `Priority.CRITICAL` alerts, regardless of person.
+- **Default:** when no single person is clearly the subject (household chores, system status), use `Notif.Image(Icon.X)`, which renders a white icon on the library's default blue.
+
+`NotifColor` members are tonal pairs: a mid-tone background with a deep shade of the same hue for the icon, kept similar in lightness so they look cohesive side by side. Extend the palette in that style rather than picking saturated or white-icon colors.
 
 ### Firing HA Events
 

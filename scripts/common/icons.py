@@ -1,4 +1,6 @@
-from enum import StrEnum
+from enum import Enum, StrEnum
+
+from maestro.utils import Notif
 
 
 class Icon(StrEnum):
@@ -25,6 +27,7 @@ class Icon(StrEnum):
     HISTORY = "mdi:history"
     HOME = "mdi:home"
     HOME_ASSISTANT = "mdi:home-assistant"
+    HOME_IMPORT_OUTLINE = "mdi:home-import-outline"
     HUMAN_FEMALE_DANCE = "mdi:human-female-dance"
     HUMAN_MALE_FEMALE = "mdi:human-male-female"
     HVAC = "mdi:hvac"
@@ -54,7 +57,30 @@ class Icon(StrEnum):
     Z_WAVE = "mdi:z-wave"
 
 
-def battery_icon(battery: float, charging: bool = False, full_threshold: int = 100) -> str:
+class NotifColor(Enum):
+    """Notification icon colors as (background, icon) pairs"""
+
+    MARSHALL = ("#FF9A3C", "#7A3300")
+    EMILY = ("#F48FB1", "#880E4F")
+    OLIVIA = ("#B07FE6", "#3E1477")
+    ELLIE = ("#FFD43B", "#6E5200")
+    CRITICAL = ("#EF5350", "#5C0000")
+
+    def __init__(self, background: str, foreground: str) -> None:
+        self.background = background
+        self.foreground = foreground
+
+    def image(self, icon: Icon) -> Notif.Image:
+        return Notif.Image(
+            icon,
+            icon_color=self.foreground,
+            icon_background_color=self.background,
+        )
+
+
+def battery_icon(
+    battery: float, charging: bool = False, full_threshold: int = 100
+) -> str:
     """
     Returns a battery icon name corresponding to how full the battery is and whether it's charging.
     Output string includes "mdi:" prefix. Use full_threshold if "full" is less than 100%.

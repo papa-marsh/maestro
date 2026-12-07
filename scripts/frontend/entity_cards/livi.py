@@ -15,8 +15,8 @@ from maestro.utils import format_duration, local_now
 
 from registry import maestro
 from scripts.common.event_type import EventType
+from scripts.common.icons import Icon
 from scripts.frontend.common.entity_card import EntityCardAttributes
-from scripts.frontend.common.icons import Icon
 from scripts.sleep_tracking.queries import get_awake_time, get_last_events, get_projected_bedtime
 
 card = maestro.entity_card_5

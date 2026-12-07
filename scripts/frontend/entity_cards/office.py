@@ -17,6 +17,7 @@ from maestro.utils import local_now, log
 from registry import maestro, sensor, switch
 from scripts.common.event_type import UIEvent, ui_event_trigger
 from scripts.common.finance import NET_SYMBOL, get_private_share_price, get_stock_quote
+from scripts.common.icons import Icon
 from scripts.config.secrets import (
     CURRENT_SALARY,
     CURRENT_SHARES_PER_YEAR,
@@ -26,7 +27,6 @@ from scripts.config.secrets import (
     SHARE_PRICE,
 )
 from scripts.frontend.common.entity_card import EntityCardAttributes, RowColor
-from scripts.frontend.common.icons import Icon
 from scripts.home.office.meetings import toggle_meeting_active
 
 card = maestro.entity_card_4

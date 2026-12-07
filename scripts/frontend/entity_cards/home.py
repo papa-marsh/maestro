@@ -19,8 +19,8 @@ from maestro.utils import local_now
 
 from registry import binary_sensor, climate, maestro, sensor
 from scripts.common.event_type import UIEvent, ui_event_trigger
+from scripts.common.icons import Icon
 from scripts.frontend.common.entity_card import EntityCardAttributes, RowColor
-from scripts.frontend.common.icons import Icon
 from scripts.home.doors import EXTERIOR_DOORS
 
 card = maestro.entity_card_3

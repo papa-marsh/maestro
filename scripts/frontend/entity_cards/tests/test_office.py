@@ -9,8 +9,8 @@ from maestro.testing import MaestroTest
 from registry import sensor, switch
 from scripts.common.event_type import EventType, UIEvent
 from scripts.common.finance import FinnhubResponse
+from scripts.common.icons import Icon
 from scripts.frontend.common.entity_card import RowColor
-from scripts.frontend.common.icons import Icon
 
 from .. import office
 

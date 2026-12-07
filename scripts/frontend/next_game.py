@@ -19,7 +19,7 @@ from scripts.common.balldontlie import (
     get_live_game,
 )
 from scripts.common.balldontlie_nfl import DETROIT_LIONS_TEAM_ID, NFLGameData, get_next_nfl_game
-from scripts.frontend.common.icons import Icon
+from scripts.common.icons import Icon
 
 card = maestro.next_game_card
 

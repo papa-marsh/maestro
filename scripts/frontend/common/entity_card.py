@@ -1,7 +1,7 @@
 from dataclasses import dataclass
 from enum import StrEnum
 
-from scripts.frontend.common.icons import Icon
+from scripts.common.icons import Icon
 
 
 class RowColor(StrEnum):

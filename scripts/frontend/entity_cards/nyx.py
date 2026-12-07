@@ -14,8 +14,8 @@ from maestro.utils import JobScheduler, local_now, resolve_timestamp
 
 from custom_domains.zone_extended import ZoneExtended
 from registry import maestro
+from scripts.common.icons import Icon, battery_icon
 from scripts.frontend.common.entity_card import EntityCardAttributes, RowColor
-from scripts.frontend.common.icons import Icon, battery_icon
 from scripts.vehicles.common import Nyx
 
 card = maestro.entity_card_2
