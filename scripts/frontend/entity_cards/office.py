@@ -102,8 +102,8 @@ def build_stock_row(symbol: str) -> tuple[str, RowColor] | None:
     return value, color
 
 
-@cron_trigger("* 9-16 * * mon-fri")
-@cron_trigger(hour=1)
+@cron_trigger("* * * * mon-fri")
+@cron_trigger("* 21-23 * * sun")
 def set_stock_rows() -> None:
     attr_updates = {}
 
