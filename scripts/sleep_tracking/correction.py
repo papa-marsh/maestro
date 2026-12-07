@@ -8,6 +8,7 @@ from maestro.triggers import event_fired_trigger, notif_action_trigger
 from maestro.utils import Notif, local_now
 
 from scripts.common.event_type import EventType
+from scripts.common.icons import Icon, NotifColor
 from scripts.config.secrets import USER_ID_TO_PERSON
 
 from .models import SleepEvent
@@ -42,6 +43,7 @@ def send_correction_prompt(target: Person, timestamp: str, *, invalid: bool = Fa
         tag=EventType.OLIVIA_CORRECTION,
         actions=[Notif.build_action(CORRECTION_ACTION, CORRECTION_TITLE, input=True)],
         action_data={"timestamp": timestamp, "person": str(target.id)},
+        image=NotifColor.OLIVIA.image(Icon.CLOCK_EDIT_OUTLINE),
     ).send(target)
 
 
@@ -70,6 +72,7 @@ def _apply_correction(notif_action: NotifActionEvent) -> None:
             title=CORRECTION_TITLE,
             message="Sleep history changed. Retry.",
             tag=EventType.OLIVIA_CORRECTION,
+            image=NotifColor.OLIVIA.image(Icon.CLOCK_EDIT_OUTLINE),
         ).send(target)
         return
 

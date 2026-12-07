@@ -12,6 +12,7 @@ from maestro.utils import Notif
 
 from registry import maestro, person, switch
 from scripts.common.event_type import EventType
+from scripts.common.icons import Icon, NotifColor
 
 
 @hass_trigger(HassEvent.STARTUP)
@@ -40,6 +41,7 @@ def send_meeting_notif() -> None:
             message="Shhh",
             tag="meeting_active",
             priority=Notif.Priority.TIME_SENSITIVE,
+            image=NotifColor.MARSHALL.image(Icon.ACCOUNT_VOICE_OFF),
         ).send(person.emily)
 
 

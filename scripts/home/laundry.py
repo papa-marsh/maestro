@@ -7,6 +7,7 @@ from maestro.triggers import state_change_trigger
 from maestro.utils import JobScheduler, Notif, local_now
 
 from registry import person, sensor
+from scripts.common.icons import Icon
 
 POWER_THRESHOLD = 10
 COMPLETION_DELAY = timedelta(minutes=5)
@@ -50,4 +51,5 @@ def notify_laundry_complete(completed_at: datetime) -> None:
     Notif(
         title="Laundry's Done",
         message=f"The washing machine completed its cycle at {time}",
+        image=Notif.Image(Icon.WASHING_MACHINE),
     ).send(person.marshall, person.emily)

@@ -6,6 +6,7 @@ from maestro.triggers import notif_action_trigger, state_change_trigger
 from maestro.utils import JobScheduler, Notif, format_duration, local_now
 
 from registry import binary_sensor, person
+from scripts.common.icons import Icon
 
 PROCESS_ID_PREFIX = "door_left_open"
 SILENCE_NOTIF_ACTION_ID = "silence_door_notif"
@@ -55,6 +56,7 @@ def schedule_notifications(state_change: StateChangeEvent) -> None:
 
 def send_notifications(door: BinarySensor, duration: timedelta) -> None:
     duration_str = format_duration(duration, verbose=True).replace(" 0 minutes", "")
+    icon = Icon.GARAGE_OPEN if door in GARAGE_STALLS else Icon.DOOR_OPEN
     silence_action = Notif.build_action(
         name=SILENCE_NOTIF_ACTION_ID,
         title="Silence",
@@ -67,6 +69,7 @@ def send_notifications(door: BinarySensor, duration: timedelta) -> None:
         tag=get_process_id(door.id),
         actions=[silence_action],
         action_data={"entity_id": door.id},
+        image=Notif.Image(icon),
     ).send(person.marshall, person.emily)
 
 

@@ -7,6 +7,7 @@ from maestro.triggers import cron_trigger, state_change_trigger
 from maestro.utils import JobScheduler, Notif, format_duration, local_now
 
 from registry import binary_sensor, light, person, switch
+from scripts.common.icons import Icon, NotifColor
 
 ELLIE_SOUND_MACHINE_JOB_ID = "ellie_sound_machine_off_after_wakeup"
 BED_LED_TEMPERATURE_KELVIN = 2700
@@ -54,9 +55,10 @@ def notify_ellie_wakeup(state_change: StateChangeEvent) -> None:
 
     duration = format_duration(state_change.time_fired - last_closed)
     wake_time = state_change.time_fired.strftime("%-I:%M")
-    Notif(message=f"Ellie woke up at {wake_time} after {duration}").send(
-        person.marshall, person.emily
-    )
+    Notif(
+        message=f"Ellie woke up at {wake_time} after {duration}",
+        image=NotifColor.ELLIE.image(Icon.WHITE_BALANCE_SUNNY),
+    ).send(person.marshall, person.emily)
 
 
 @state_change_trigger(binary_sensor.ellie_bedroom_door, from_state=OFF, to_state=ON)

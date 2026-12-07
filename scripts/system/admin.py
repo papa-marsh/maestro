@@ -4,6 +4,7 @@ from maestro.utils import Notif, log
 
 from registry import person
 from scripts.common.event_type import EventType
+from scripts.common.icons import Icon
 
 ADMIN_EVENT_NOTIF_TAG = "admin_event"
 FIRE_ACTION_PREFIX = "admin_fire_"
@@ -29,6 +30,7 @@ def handle_admin_event() -> None:
         message="Long-press to fire event",
         actions=actions,
         tag=ADMIN_EVENT_NOTIF_TAG,
+        image=Notif.Image(Icon.CONSOLE),
     ).send(person.marshall)
 
 

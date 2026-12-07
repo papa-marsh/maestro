@@ -9,6 +9,7 @@ from maestro.utils import JobScheduler, Notif, format_duration, local_now
 from custom_domains import Emily, Marshall, ZoneExtended
 from registry import person
 from scripts.common.gates import Gate, gate_check
+from scripts.common.icons import Icon, NotifColor
 from scripts.location_tracking.queries import (
     get_last_left_home,
     get_last_zone_arrival,
@@ -94,8 +95,11 @@ def send_location_update(event: ZoneChangeEvent) -> None:
     if not gate_check(gate=GATE_MAP[event.person.id], func_name="send_location_update"):
         return
 
+    color = NotifColor.MARSHALL if isinstance(event.person, Marshall) else NotifColor.EMILY
+
     if not event.new_zone_is_region:
         message = f"{event.name} arrived at {event.new_zone_full}"
+        icon = Icon.HOME_IMPORT_OUTLINE if event.new_zone == HOME else Icon.MAP_MARKER_CHECK
 
         if event.new_zone == HOME and (left_home := get_last_left_home(event.person)):
             duration = event.timestamp - left_home
@@ -103,10 +107,12 @@ def send_location_update(event: ZoneChangeEvent) -> None:
             Notif(
                 message=f"You were away for {format_duration(duration)}",
                 group=NOTIF_IDENTIFIER,
+                image=color.image(Icon.HOME_CLOCK),
             ).send(event.person)
 
     elif not event.old_zone_is_region:
         message = f"{event.name} left {event.old_zone_full}"
+        icon = Icon.HOME_EXPORT_OUTLINE if event.old_zone == HOME else Icon.MAP_MARKER_RIGHT
 
         if prev_zone_arrival_time := get_last_zone_arrival(event.person):
             duration = event.timestamp - prev_zone_arrival_time
@@ -116,19 +122,23 @@ def send_location_update(event: ZoneChangeEvent) -> None:
                 Notif(
                     message=f"You spent {format_duration(duration)} at {event.old_zone_full}",
                     group=NOTIF_IDENTIFIER,
+                    image=color.image(Icon.TIMER_SAND),
                 ).send(event.person)
 
     elif event.new_zone != AWAY:
         message = f"{event.name} is in {event.new_zone_full}"
+        icon = Icon.MAP_MARKER_RADIUS
 
     else:
         street = event.person.location.thoroughfare
         city = event.person.location.locality
         message = f"{event.name} left {event.old_zone_full} near {street} in {city}"
+        icon = Icon.MAP_MARKER_RIGHT
 
     set_last_zone_arrival(person=event.person, value=event.timestamp)
 
     Notif(
         message=message,
         group=NOTIF_IDENTIFIER,
+        image=color.image(icon),
     ).send(event.spouse)

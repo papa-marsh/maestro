@@ -5,6 +5,7 @@ from maestro.triggers import state_change_trigger
 from maestro.utils import JobScheduler, Notif, local_now
 
 from registry import person, zone
+from scripts.common.icons import Icon
 
 from .common import Tess
 
@@ -35,4 +36,5 @@ def send_reminder() -> None:
         title="Sentry Mode On",
         message="Consider turning Sentry Mode off to conserve battery",
         tag="turn_sentry_off_reminder",
+        image=Tess.notif_color.image(Icon.SHIELD_CAR),
     ).send(person.marshall)

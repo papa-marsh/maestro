@@ -183,7 +183,7 @@ Notif(
 Every notification gets an MDI icon via `image`. `Icon` and `NotifColor` live in `scripts/common/icons.py`; add new `Icon` members there as needed (dashboard entity cards share the same enum).
 
 - **Icon:** depicts what happened (`WASHING_MACHINE` for laundry, `WATER_ALERT` for a leak), not the domain or the recipient. When one function sends several variants, choose the icon per variant (e.g. arriving home vs. leaving a zone).
-- **Color:** follows the person the notification is *about*, not who receives it. "Emily arrived home" sent to Marshall is `NotifColor.EMILY`. A vehicle uses its owner's color (Nyx is Marshall's, Tess is Emily's).
+- **Color:** follows the person the notification is *about*, not who receives it. "Emily arrived home" sent to Marshall is `NotifColor.EMILY`. A vehicle uses its owner's color via its `notif_color` attribute (`vehicle.notif_color.image(...)`).
 - **Critical:** `NotifColor.CRITICAL` for `Priority.CRITICAL` alerts, regardless of person.
 - **Default:** when no single person is clearly the subject (household chores, system status), use `Notif.Image(Icon.X)`, which renders a white icon on the library's default blue.
 

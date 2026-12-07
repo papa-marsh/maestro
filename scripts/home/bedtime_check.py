@@ -3,6 +3,7 @@ from maestro.triggers import cron_trigger
 from maestro.utils import Notif
 
 from registry import maestro, person
+from scripts.common.icons import Icon
 from scripts.frontend.common.entity_card import RowColor
 from scripts.vehicles.common import Nyx, Tess
 
@@ -61,4 +62,5 @@ def bedtime_check() -> None:
         message="\n".join(f"• {task}" for task in tasks),
         priority=Notif.Priority.TIME_SENSITIVE,
         tag="bedtime_check",
+        image=Notif.Image(Icon.BED_CLOCK),
     ).send(person.marshall, person.emily)

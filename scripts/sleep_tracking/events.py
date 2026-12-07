@@ -7,6 +7,7 @@ from maestro.utils import Notif, format_duration, local_now
 
 from registry import person
 from scripts.common.event_type import EventType
+from scripts.common.icons import Icon, NotifColor
 from scripts.config.secrets import USER_ID_TO_PERSON
 
 from .queries import (
@@ -31,6 +32,7 @@ def bedtime_line() -> str:
 
 def sleep_tracker_notify(
     message: str,
+    icon: Icon,
     target: Person | list[Person] = [person.marshall, person.emily],
 ) -> None:
     targets = [target] if not isinstance(target, list) else target
@@ -38,6 +40,7 @@ def sleep_tracker_notify(
         message=message,
         title=NOTIF_TITLE,
         tag=NOTIF_ID,
+        image=NotifColor.OLIVIA.image(icon),
     ).send(*targets)
 
 
@@ -51,18 +54,19 @@ def notif_message(duration: str, total_duration: str, wakeup: bool) -> str:
 def olivia_sleep_event(event: FiredEvent) -> None:
     wakeup = event.type == "olivia_awake"
     olivia_state = event.type.split("_")[1]
+    icon = Icon.WHITE_BALANCE_SUNNY if wakeup else Icon.SLEEP
     now = local_now()
     last_event = get_last_event()
 
     if last_event.wakeup == wakeup:
-        sleep_tracker_notify(f"Olivia is already {olivia_state}", target=person.emily)
+        sleep_tracker_notify(f"Olivia is already {olivia_state}", icon, target=person.emily)
         return
 
     if now - last_event.timestamp < FALSE_ALARM_THRESHOLD:
         delete_last_event()
         last_event = get_last_event()
         duration = format_duration(now - last_event.timestamp)
-        sleep_tracker_notify(f"False alarm. Olivia has been {olivia_state} for {duration}")
+        sleep_tracker_notify(f"False alarm. Olivia has been {olivia_state} for {duration}", icon)
         return
 
     duration = format_duration(now - last_event.timestamp)
@@ -78,7 +82,7 @@ def olivia_sleep_event(event: FiredEvent) -> None:
     )
     if nap_start or nap_wakeup:
         message += f"\n{bedtime_line()}"
-    sleep_tracker_notify(message)
+    sleep_tracker_notify(message, icon)
 
 
 @event_fired_trigger(EventType.OLIVIA_INFO)
@@ -111,4 +115,4 @@ def olivia_info(event: FiredEvent) -> None:
             message += f"\nAwake since {start_str} ({duration})"
 
     if target := USER_ID_TO_PERSON.get(event.user_id or ""):
-        sleep_tracker_notify(message, target)
+        sleep_tracker_notify(message, Icon.CHART_TIMELINE_VARIANT, target)

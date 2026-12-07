@@ -3,6 +3,7 @@ from maestro.utils import Notif
 
 from custom_domains.zone_extended import ZoneExtended
 from registry import climate, person
+from scripts.common.icons import Icon
 
 thermostat = climate.thermostat
 
@@ -24,6 +25,7 @@ def thermostat_hold_reminder() -> None:
             f"The thermostat is set to auto mode at {thermostat.temperature}°. "
             "Consider setting a hold at a more conservative setpoint to save energy."
         ),
+        image=Notif.Image(Icon.THERMOSTAT_AUTO),
     ).send(person.marshall)
 
 
@@ -34,4 +36,5 @@ def check_thermostat_hold() -> None:
         Notif(
             title="Thermostat Set To Hold",
             message=f"The thermostat is still set to hold at {thermostat.temperature}",
+            image=Notif.Image(Icon.THERMOSTAT),
         ).send(person.marshall)

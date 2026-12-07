@@ -4,6 +4,7 @@ from maestro.triggers import cron_trigger, state_change_trigger
 from maestro.utils import Notif
 
 from registry import person
+from scripts.common.icons import Icon
 
 from .common import Nyx, Tess, get_vehicle_config
 
@@ -22,6 +23,7 @@ def high_charge_limit(state_change: StateChangeEvent) -> None:
             title="High Charge Limit",
             message=f"{name} is plugged in with a charge limit of {vehicle.charge_limit.state}%.",
             tag="high_charge_limit",
+            image=vehicle.notif_color.image(Icon.BATTERY_ARROW_UP),
         ).send(person.marshall)
 
 
@@ -39,4 +41,5 @@ def charge_reminder() -> None:
                 message=f"{name} is unplugged with only {vehicle.battery.state}% battery",
                 tag=f"{name.lower()}_charge_reminder",
                 priority=Notif.Priority.TIME_SENSITIVE,
+                image=vehicle.notif_color.image(Icon.EV_PLUG_TESLA),
             ).send(person.marshall, person.emily)

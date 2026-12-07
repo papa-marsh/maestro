@@ -13,9 +13,12 @@ from registry import (
     switch,
     update,
 )
+from scripts.common.icons import NotifColor
 
 
 class Nyx:
+    notif_color = NotifColor.MARSHALL
+
     charging = binary_sensor.nyx_charging
     charger = binary_sensor.nyx_charger
     doors = binary_sensor.nyx_doors
@@ -82,6 +85,8 @@ class Nyx:
 
 
 class Tess:
+    notif_color = NotifColor.EMILY
+
     charging = binary_sensor.tess_charging
     charger = binary_sensor.tess_charger
     doors = binary_sensor.tess_doors
