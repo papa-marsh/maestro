@@ -2,7 +2,7 @@ from datetime import timedelta
 
 from maestro.domains import OFF
 from maestro.triggers import state_change_trigger
-from maestro.utils import JobScheduler, Notif, local_now
+from maestro.utils import JobScheduler, Notif, clear_notification, local_now
 
 from registry import person, zone
 from scripts.common.icons import Icon
@@ -10,6 +10,7 @@ from scripts.common.icons import Icon
 from .common import Tess
 
 SENTRY_REMINDER_JOB_ID = "sentry_reminder_job_id"
+SENTRY_REMINDER_TAG = "turn_sentry_off_reminder"
 
 
 @state_change_trigger(Tess.location, to_state=zone.the_deprees.entity_name)
@@ -26,6 +27,13 @@ def sentry_reminder() -> None:
 @state_change_trigger(Tess.location, from_state=zone.the_deprees.entity_name)
 def cancel_reminder() -> None:
     JobScheduler().cancel_job(SENTRY_REMINDER_JOB_ID)
+    clear_notification(SENTRY_REMINDER_TAG, person.marshall)
+
+
+@state_change_trigger(Tess.sentry_mode, to_state=OFF)
+def clear_reminder() -> None:
+    if Tess.location.state == zone.the_deprees.entity_name:
+        clear_notification(SENTRY_REMINDER_TAG, person.marshall)
 
 
 def send_reminder() -> None:
@@ -35,6 +43,6 @@ def send_reminder() -> None:
     Notif(
         title="Sentry Mode On",
         message="Consider turning Sentry Mode off to conserve battery",
-        tag="turn_sentry_off_reminder",
+        tag=SENTRY_REMINDER_TAG,
         image=Tess.notif_color.image(Icon.SHIELD_CAR),
     ).send(person.marshall)

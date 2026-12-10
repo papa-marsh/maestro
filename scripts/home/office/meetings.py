@@ -8,11 +8,13 @@ from maestro.triggers import (
     maestro_trigger,
     state_change_trigger,
 )
-from maestro.utils import Notif
+from maestro.utils import Notif, clear_notification
 
 from registry import maestro, person, switch
 from scripts.common.event_type import EventType
 from scripts.common.icons import Icon, NotifColor
+
+MEETING_NOTIF_TAG = "meeting_active"
 
 
 @hass_trigger(HassEvent.STARTUP)
@@ -39,10 +41,15 @@ def send_meeting_notif() -> None:
         Notif(
             title="Dad's In a Meeting",
             message="Shhh",
-            tag="meeting_active",
+            tag=MEETING_NOTIF_TAG,
             priority=Notif.Priority.TIME_SENSITIVE,
             image=NotifColor.MARSHALL.image(Icon.ACCOUNT_VOICE_OFF),
         ).send(person.emily)
+
+
+@state_change_trigger(maestro.meeting_active, to_state=OFF)
+def clear_meeting_notif() -> None:
+    clear_notification(MEETING_NOTIF_TAG, person.emily)
 
 
 @state_change_trigger(maestro.meeting_active)

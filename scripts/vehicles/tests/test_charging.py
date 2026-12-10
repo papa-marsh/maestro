@@ -1,3 +1,5 @@
+from typing import Any
+
 from maestro.domains import AWAY, HOME, OFF, ON
 from maestro.integrations import Domain
 from maestro.testing import MaestroTest
@@ -82,6 +84,32 @@ def test_plugging_in_clears_charge_reminder(mt: MaestroTest) -> None:
             message="clear_notification",
             data={"tag": charging.get_charge_reminder_tag("Tess")},
         )
+
+
+def test_high_charge_limit_cleared(mt: MaestroTest) -> None:
+    notify_action = person.marshall.notify_action_name
+    clear_kwargs: dict[str, Any] = {
+        "message": "clear_notification",
+        "data": {"tag": charging.get_high_charge_limit_tag("Tess")},
+    }
+
+    # Unplugging with a default limit doesn't clear since no notif was sent
+    mt.set_state(Tess.charge_limit, default_limit)
+    mt.trigger_state_change(Tess.charger, old=ON, new=OFF)
+    mt.assert_action_not_called(Domain.NOTIFY, notify_action)
+
+    # Unplugging with a high limit clears
+    mt.set_state(Tess.charge_limit, high_limit)
+    mt.trigger_state_change(Tess.charger, old=ON, new=OFF)
+    mt.assert_action_called(Domain.NOTIFY, notify_action, call_count=1, **clear_kwargs)
+
+    # Lowering the limit to the default clears
+    mt.trigger_state_change(Tess.charge_limit, old=high_limit, new=default_limit)
+    mt.assert_action_called(Domain.NOTIFY, notify_action, call_count=2, **clear_kwargs)
+
+    # Changing between high limits doesn't clear
+    mt.trigger_state_change(Tess.charge_limit, old=high_limit, new=str(int(high_limit) + 5))
+    mt.assert_action_called(Domain.NOTIFY, notify_action, call_count=2, **clear_kwargs)
 
 
 def initialize_charge_reminder_mocks(mt: MaestroTest) -> None:

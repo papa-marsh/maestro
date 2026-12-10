@@ -43,7 +43,9 @@ def test_send_meeting_notif(mt: MaestroTest) -> None:
     # Notif sends immediately if Emily is home
     mt.clear_action_calls()
     mt.trigger_state_change(maestro.meeting_active, new=OFF)
-    mt.assert_action_not_called(Domain.NOTIFY, person.emily.notify_action_name)
+    mt.assert_action_called(
+        Domain.NOTIFY, person.emily.notify_action_name, call_count=0, title="Dad's In a Meeting"
+    )
     mt.trigger_state_change(maestro.meeting_active, new=ON)
     mt.assert_action_called(Domain.NOTIFY, person.emily.notify_action_name)
 
@@ -54,3 +56,13 @@ def test_toggle_door_leds(mt: MaestroTest) -> None:
     mt.assert_action_called(Domain.SWITCH, "turn_on", switch.office_door_led.id)
     mt.trigger_state_change(maestro.meeting_active, new=OFF)
     mt.assert_action_called(Domain.SWITCH, "turn_off", switch.office_door_led.id)
+
+
+def test_meeting_end_clears_notif(mt: MaestroTest) -> None:
+    mt.trigger_state_change(maestro.meeting_active, old=ON, new=OFF)
+    mt.assert_action_called(
+        Domain.NOTIFY,
+        person.emily.notify_action_name,
+        message="clear_notification",
+        data={"tag": meetings.MEETING_NOTIF_TAG},
+    )

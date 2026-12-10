@@ -1,4 +1,4 @@
-from maestro.domains import ON, UNAVAILABLE, UNKNOWN
+from maestro.domains import OFF, ON
 from maestro.integrations import StateChangeEvent
 from maestro.triggers import cron_trigger, state_change_trigger
 from maestro.utils import Notif, clear_notification
@@ -11,18 +11,26 @@ from .common import Nyx, Tess, get_vehicle_config
 DEFAULT_CHARGE_LIMIT = 80
 
 
+def get_high_charge_limit_tag(name: str) -> str:
+    return f"{name.lower()}_high_charge_limit"
+
+
+def is_high_charge_limit(state: str) -> bool:
+    try:
+        return float(state) > DEFAULT_CHARGE_LIMIT
+    except ValueError:
+        return False
+
+
 @state_change_trigger(Nyx.charger, Tess.charger, to_state=ON)
 def high_charge_limit(state_change: StateChangeEvent) -> None:
     vehicle = get_vehicle_config(state_change.entity_id)
-    if vehicle.charge_limit.state in [UNKNOWN, UNAVAILABLE]:
-        return
-
-    if float(vehicle.charge_limit.state) > DEFAULT_CHARGE_LIMIT:
+    if is_high_charge_limit(vehicle.charge_limit.state):
         name = vehicle.__name__
         Notif(
             title="High Charge Limit",
             message=f"{name} is plugged in with a charge limit of {vehicle.charge_limit.state}%.",
-            tag="high_charge_limit",
+            tag=get_high_charge_limit_tag(name),
             image=vehicle.notif_color.image(Icon.BATTERY_ARROW_UP),
         ).send(person.marshall)
 
@@ -53,3 +61,19 @@ def charge_reminder() -> None:
 def clear_charge_reminder(state_change: StateChangeEvent) -> None:
     name = get_vehicle_config(state_change.entity_id).__name__
     clear_notification(get_charge_reminder_tag(name), person.marshall, person.emily)
+
+
+@state_change_trigger(Nyx.charger, Tess.charger, to_state=OFF)
+def unplugged_clear_high_charge_limit(state_change: StateChangeEvent) -> None:
+    vehicle = get_vehicle_config(state_change.entity_id)
+    if is_high_charge_limit(vehicle.charge_limit.state):
+        clear_notification(get_high_charge_limit_tag(vehicle.__name__), person.marshall)
+
+
+@state_change_trigger(Nyx.charge_limit, Tess.charge_limit)
+def lowered_clear_high_charge_limit(state_change: StateChangeEvent) -> None:
+    if is_high_charge_limit(state_change.old.state) and not is_high_charge_limit(
+        state_change.new.state
+    ):
+        name = get_vehicle_config(state_change.entity_id).__name__
+        clear_notification(get_high_charge_limit_tag(name), person.marshall)
