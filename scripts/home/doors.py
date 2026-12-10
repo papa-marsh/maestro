@@ -1,9 +1,9 @@
-from datetime import timedelta
+from datetime import datetime, timedelta
 
 from maestro.domains import OFF, ON, UNAVAILABLE, BinarySensor
 from maestro.integrations import EntityId, NotifActionEvent, StateChangeEvent
 from maestro.triggers import notif_action_trigger, state_change_trigger
-from maestro.utils import JobScheduler, Notif, format_duration, local_now
+from maestro.utils import JobScheduler, Notif, clear_notification, format_duration, local_now
 
 from registry import binary_sensor, person
 from scripts.common.icons import Icon
@@ -77,6 +77,13 @@ def send_notifications(door: BinarySensor, duration: timedelta) -> None:
 @state_change_trigger(*EXTERIOR_DOORS, *GARAGE_STALLS, to_state=OFF)
 def door_closed_cancel_notifs(state_change: StateChangeEvent) -> None:
     cancel_notifications(state_change.entity_id)
+
+    # Only clear when a notification could have been sent, to avoid a push on every door close
+    opened_at = state_change.old.attributes.get("last_changed")
+    if not isinstance(opened_at, datetime):
+        raise TypeError
+    if state_change.time_fired - opened_at >= NOTIFICATION_TIMES[0]:
+        clear_notification(get_process_id(state_change.entity_id), person.marshall, person.emily)
 
 
 @notif_action_trigger(SILENCE_NOTIF_ACTION_ID)

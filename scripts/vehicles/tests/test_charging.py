@@ -17,7 +17,9 @@ def test_high_charge_limit(mt: MaestroTest) -> None:
     # Notif not sent when charge limit is at default
     mt.set_state(Nyx.charge_limit, default_limit)
     mt.trigger_state_change(Nyx.charger, new=ON)
-    mt.assert_action_not_called(Domain.NOTIFY, person.marshall.notify_action_name)
+    mt.assert_action_called(
+        Domain.NOTIFY, person.marshall.notify_action_name, call_count=0, title="High Charge Limit"
+    )
 
     # Notif sent when charge limit is above default
     mt.set_state(Tess.charge_limit, high_limit)
@@ -68,6 +70,18 @@ def test_charge_reminder(mt: MaestroTest) -> None:
     charging.charge_reminder()
     mt.assert_action_not_called(Domain.NOTIFY, person.marshall.notify_action_name)
     mt.assert_action_not_called(Domain.NOTIFY, person.emily.notify_action_name)
+
+
+def test_plugging_in_clears_charge_reminder(mt: MaestroTest) -> None:
+    mt.set_state(Tess.charge_limit, default_limit)
+    mt.trigger_state_change(Tess.charger, old=OFF, new=ON)
+    for target in (person.marshall, person.emily):
+        mt.assert_action_called(
+            Domain.NOTIFY,
+            target.notify_action_name,
+            message="clear_notification",
+            data={"tag": charging.get_charge_reminder_tag("Tess")},
+        )
 
 
 def initialize_charge_reminder_mocks(mt: MaestroTest) -> None:

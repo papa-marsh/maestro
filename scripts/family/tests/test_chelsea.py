@@ -1,6 +1,6 @@
 from datetime import timedelta
 
-from maestro.domains import OFF
+from maestro.domains import OFF, ON
 from maestro.integrations import Domain
 from maestro.testing import MaestroTest
 from maestro.utils import local_now
@@ -32,3 +32,14 @@ def test_feed_chelsea_reminder(mt: MaestroTest) -> None:
     chelsea.feed_chelsea_reminder()
     mt.assert_action_called(Domain.NOTIFY, person.marshall.notify_action_name)
     mt.assert_action_called(Domain.NOTIFY, person.emily.notify_action_name)
+
+
+def test_cabinet_opened_clears_reminder(mt: MaestroTest) -> None:
+    mt.trigger_state_change(binary_sensor.chelsea_cabinet, old=OFF, new=ON)
+    for target in (person.marshall, person.emily):
+        mt.assert_action_called(
+            Domain.NOTIFY,
+            target.notify_action_name,
+            message="clear_notification",
+            data={"tag": chelsea.FEED_CHELSEA_TAG},
+        )

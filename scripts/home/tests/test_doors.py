@@ -4,6 +4,7 @@ from datetime import timedelta
 from maestro.domains import OFF, ON, Cover
 from maestro.integrations import Domain
 from maestro.testing import MaestroTest
+from maestro.utils import local_now
 
 from registry import binary_sensor, person
 from scripts.common.icons import Icon
@@ -46,10 +47,31 @@ def test_send_notifications_icon(mt: MaestroTest) -> None:
 def test_door_closed_cancel_notifs(mt: MaestroTest) -> None:
     # Exterior door jobs are cancelled when door closes
     mt.trigger_state_change(test_door, new=ON)
-    mt.trigger_state_change(test_door, new=OFF)
+    mt.trigger_state_change(test_door, new=OFF, old_attributes={"last_changed": local_now()})
     for time in doors.NOTIFICATION_TIMES:
         job_id = doors.get_job_id(test_door.id, time)
         mt.assert_job_not_scheduled(job_id)
+
+
+def test_door_closed_clears_notif(mt: MaestroTest) -> None:
+    tag = doors.get_process_id(test_door.id)
+
+    # Brief opening doesn't clear since no notif was sent
+    mt.trigger_state_change(
+        test_door, old=ON, new=OFF, old_attributes={"last_changed": local_now()}
+    )
+    mt.assert_action_not_called(Domain.NOTIFY, person.marshall.notify_action_name)
+
+    # Closing after a notif could have been sent clears it for both people
+    opened_at = local_now() - doors.NOTIFICATION_TIMES[0]
+    mt.trigger_state_change(test_door, old=ON, new=OFF, old_attributes={"last_changed": opened_at})
+    for target in (person.marshall, person.emily):
+        mt.assert_action_called(
+            Domain.NOTIFY,
+            target.notify_action_name,
+            message="clear_notification",
+            data={"tag": tag},
+        )
 
 
 def test_silence_notif_action_called(mt: MaestroTest) -> None:

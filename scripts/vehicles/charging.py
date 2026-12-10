@@ -1,7 +1,7 @@
 from maestro.domains import ON, UNAVAILABLE, UNKNOWN
 from maestro.integrations import StateChangeEvent
 from maestro.triggers import cron_trigger, state_change_trigger
-from maestro.utils import Notif
+from maestro.utils import Notif, clear_notification
 
 from registry import person
 from scripts.common.icons import Icon
@@ -27,6 +27,10 @@ def high_charge_limit(state_change: StateChangeEvent) -> None:
         ).send(person.marshall)
 
 
+def get_charge_reminder_tag(name: str) -> str:
+    return f"{name.lower()}_charge_reminder"
+
+
 @cron_trigger(hour=20, minute=30)
 def charge_reminder() -> None:
     for vehicle in (Nyx, Tess):
@@ -39,7 +43,13 @@ def charge_reminder() -> None:
             Notif(
                 title=f"{name} Battery",
                 message=f"{name} is unplugged with only {vehicle.battery.state}% battery",
-                tag=f"{name.lower()}_charge_reminder",
+                tag=get_charge_reminder_tag(name),
                 priority=Notif.Priority.TIME_SENSITIVE,
                 image=vehicle.notif_color.image(Icon.EV_PLUG_TESLA),
             ).send(person.marshall, person.emily)
+
+
+@state_change_trigger(Nyx.charger, Tess.charger, to_state=ON)
+def clear_charge_reminder(state_change: StateChangeEvent) -> None:
+    name = get_vehicle_config(state_change.entity_id).__name__
+    clear_notification(get_charge_reminder_tag(name), person.marshall, person.emily)
