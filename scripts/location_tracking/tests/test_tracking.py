@@ -34,6 +34,7 @@ def test_save_zone_change(mt: MaestroTest) -> None:
         .order_by(ZoneChange.arrived_at.asc())
         .first()
     )
+    assert first_zone_change is not None
     assert first_zone_change.duration_seconds is not None
 
 

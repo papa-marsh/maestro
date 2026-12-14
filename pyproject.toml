@@ -4,7 +4,7 @@ version = "0.1.0"
 description = "Personal Home Assistant automations built on the Maestro framework"
 requires-python = ">=3.14"
 dependencies = [
-    "hass-maestro[postgres,test]>=0.3",
+    "hass-maestro[postgres,test]>=0.4",
     "pychromecast>=14,<15",
     "gunicorn>=21,<23",
 ]
@@ -14,12 +14,10 @@ package = false
 
 [dependency-groups]
 dev = [
-    "mypy>=1.17,<2",
     "pytest>=8,<9",
     "ruff>=0.12,<1",
-    "types-flask-sqlalchemy>=2.5",
+    "ty>=1.4,<2",
     "types-requests>=2.32",
-    "types-sqlalchemy>=1.4",
 ]
 
 [tool.ruff]
@@ -45,9 +43,11 @@ select = [
     "PTH",  # flake8-use-pathlib - prefer pathlib over os.path
     "FURB", # refurb - modernization and performance improvements
     "RUF",  # Ruff-specific rules
+    "ANN",  # flake8-annotations - require type annotations
 ]
 ignore = [
-    "E741", # Ambiguous variable name
+    "ANN401", # Any in annotations
+    "E741",   # Ambiguous variable name
 ]
 
 [tool.ruff.lint.per-file-ignores]
@@ -62,21 +62,11 @@ ignore = [
     "S101",   # Assert statements
 ]
 
-[tool.mypy]
-python_version = "3.14"
-cache_dir = ".cache/mypy"
-disallow_untyped_defs = true
-disallow_incomplete_defs = true
-disallow_untyped_decorators = true
-warn_redundant_casts = true
-warn_unused_ignores = true
-warn_return_any = true
-warn_unused_configs = true
-warn_unreachable = true
-warn_no_return = true
-allow_redefinition = true
-pretty = true
-show_error_codes = true
+[tool.ty.rules]
+dynamic-function-decorator-return = "error"
+missing-type-argument = "error"
+possibly-unresolved-reference = "warn"
+unsound-return = "error"
 
 [tool.pytest.ini_options]
 cache_dir = ".cache/pytest"

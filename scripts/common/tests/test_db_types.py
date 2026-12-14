@@ -22,6 +22,7 @@ def test_normalize_utc_datetime() -> None:
     # UTC datetime passes through unchanged
     utc_dt = datetime(2025, 12, 28, 15, 30, 0, tzinfo=UTC)
     result = TZDateTime._normalize_datetime(utc_dt)
+    assert result is not None
     assert result == utc_dt
     assert result.tzinfo == UTC
 

@@ -1,7 +1,6 @@
-from collections.abc import Callable
 from enum import StrEnum, auto
 
-from maestro.triggers import event_fired_trigger
+from maestro.triggers import TriggerDecorator, event_fired_trigger
 
 
 class EventType(StrEnum):
@@ -46,6 +45,6 @@ class UIEvent(StrEnum):
     ENTITY_CARD_6_HOLD = "entity_card_6_hold"
 
 
-def ui_event_trigger(trigger: UIEvent) -> Callable:
+def ui_event_trigger(trigger: UIEvent) -> TriggerDecorator:
     """Shorthand for @event_fired_trigger with EventType.MAESTRO_UI_EVENT."""
     return event_fired_trigger(EventType.MAESTRO_UI_EVENT, trigger=trigger)

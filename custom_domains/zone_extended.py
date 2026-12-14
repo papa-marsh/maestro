@@ -11,7 +11,7 @@ class ZoneExtended(Zone):
         self,
         entity_id: str | EntityId,
         state_manager: StateManager | None = None,
-    ):
+    ) -> None:
         super().__init__(entity_id=entity_id, state_manager=state_manager)
         self._metadata: ZoneMetadata | None = None
 

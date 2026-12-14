@@ -1,11 +1,11 @@
 from datetime import UTC, datetime
-from typing import Any
+from typing import Any, override
 
 from sqlalchemy import DateTime, TypeDecorator
 from sqlalchemy.engine import Dialect
 
 
-class TZDateTime(TypeDecorator):
+class TZDateTime(TypeDecorator[datetime]):
     """A timezone-aware DateTime column that stores and returns values in UTC"""
 
     impl = DateTime
@@ -19,8 +19,10 @@ class TZDateTime(TypeDecorator):
             return value.replace(tzinfo=UTC)
         return value.astimezone(UTC)
 
-    def process_bind_param(self, value: datetime | None, _dialect: Dialect) -> Any:
+    @override
+    def process_bind_param(self, value: datetime | None, dialect: Dialect) -> Any:
         return self._normalize_datetime(value)
 
-    def process_result_value(self, value: datetime | None, _dialect: Dialect) -> Any:
+    @override
+    def process_result_value(self, value: datetime | None, dialect: Dialect) -> Any:
         return self._normalize_datetime(value)

@@ -1,5 +1,6 @@
 import os
 from pathlib import Path
+from typing import Any
 
 from maestro import MaestroApp
 
@@ -31,7 +32,7 @@ app = MaestroApp(
 
 
 @app.shell_context_processor
-def make_shell_context() -> dict:
+def make_shell_context() -> dict[str, Any]:
     """Pre-load common imports for the flask shell command"""
     from maestro.integrations import (
         AttributeId,
