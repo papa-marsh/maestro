@@ -1,5 +1,6 @@
 from dataclasses import dataclass
 from enum import StrEnum
+from typing import Any
 
 import requests
 from maestro.utils import log
@@ -48,7 +49,7 @@ def get_live_game(team_id: int, game_date: str) -> LiveGameData | None:
     game = games[0]
 
     period: int = game.get("period", 0)
-    scoring_summary: list[dict] = game.get("scoring_summary", [])
+    scoring_summary: list[dict[str, Any]] = game.get("scoring_summary", [])
 
     # Scoring summary is the most reliable source for inning half and score
     if scoring_summary:

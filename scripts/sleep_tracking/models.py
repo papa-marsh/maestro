@@ -5,7 +5,7 @@ from maestro import db
 from scripts.common.db_types import TZDateTime
 
 
-class SleepEvent(db.Model):  # type:ignore [name-defined]
+class SleepEvent(db.Model):  # ty: ignore[unsupported-base]
     __tablename__ = "sleep_event"
     __table_args__: ClassVar = {"extend_existing": True}
 

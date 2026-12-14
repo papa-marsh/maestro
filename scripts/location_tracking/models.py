@@ -5,7 +5,7 @@ from maestro import db
 from scripts.common.db_types import TZDateTime
 
 
-class ZoneChange(db.Model):  # type:ignore [name-defined]
+class ZoneChange(db.Model):  # ty: ignore[unsupported-base]
     __tablename__ = "zone_change"
     __table_args__: ClassVar = {"extend_existing": True}
 

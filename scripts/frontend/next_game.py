@@ -1,3 +1,5 @@
+from typing import Any
+
 from maestro.exceptions import AttributeDoesNotExistError, EntityDoesNotExistError
 from maestro.integrations import StateManager
 from maestro.triggers import (
@@ -34,7 +36,7 @@ TRAIL_PAD = NBSP * 4
 @hass_trigger(HassEvent.STARTUP)
 @maestro_trigger(MaestroEvent.STARTUP)
 def initialize_card() -> None:
-    attributes: dict = {
+    attributes: dict[str, Any] = {
         "icon": Icon.BASEBALL,
         "top_row": "Loading...",
         "middle_row": "Loading...",

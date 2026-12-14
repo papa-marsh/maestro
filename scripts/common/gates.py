@@ -2,7 +2,6 @@ from collections.abc import Callable
 from datetime import datetime, timedelta
 from enum import StrEnum
 from functools import wraps
-from typing import Any
 
 from maestro.domains import ON
 from maestro.integrations import StateChangeEvent, StateManager
@@ -82,16 +81,16 @@ def gate_check(gate: Gate, func_name: str | None = None) -> bool:
     return False
 
 
-def require_gate_check(gate: Gate) -> Callable:
+def require_gate_check[**P, R](gate: Gate) -> Callable[[Callable[P, R]], Callable[P, R | None]]:
     """
     Decorator to check a gate before running a function.
     IMPORTANT: The @gate_check decorator must be *inside* (ordered after) any trigger decorators
     """
 
-    def decorator(func: Callable) -> Callable:
+    def decorator(func: Callable[P, R]) -> Callable[P, R | None]:
         @wraps(func)
-        def wrapper(*args: Any, **kwargs: Any) -> Any:
-            if not gate_check(gate, func_name=func.__name__):
+        def wrapper(*args: P.args, **kwargs: P.kwargs) -> R | None:
+            if not gate_check(gate, func_name=getattr(func, "__name__", None)):
                 return None
 
             return func(*args, **kwargs)

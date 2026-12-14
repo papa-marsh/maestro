@@ -23,15 +23,15 @@ class Thermostat(Climate):
         HOLD = auto()
 
     @override
-    def set_fan_mode(self, mode: FanMode) -> None:  # type:ignore[override]
+    def set_fan_mode(self, mode: FanMode) -> None:  # ty: ignore[incompatible-method-override]
         self.perform_action("set_fan_mode", fan_mode=mode)
 
     @override
-    def set_hvac_mode(self, mode: HVACMode) -> None:  # type:ignore[override]
+    def set_hvac_mode(self, mode: HVACMode) -> None:  # ty: ignore[incompatible-method-override]
         self.perform_action("set_hvac_mode", hvac_mode=mode)
 
     @override
-    def set_preset_mode(self, mode: PresetMode) -> None:  # type:ignore[override]
+    def set_preset_mode(self, mode: PresetMode) -> None:  # ty: ignore[incompatible-method-override]
         self.perform_action("set_preset_mode", preset_mode=mode)
 
 
@@ -46,11 +46,11 @@ class BathroomFloor(Climate):
         PERMANENT_HOLD = "Permanent Hold"
 
     @override
-    def set_hvac_mode(self, mode: HVACMode) -> None:  # type:ignore[override]
+    def set_hvac_mode(self, mode: HVACMode) -> None:  # ty: ignore[incompatible-method-override]
         self.perform_action("set_hvac_mode", hvac_mode=mode)
 
     @override
-    def set_preset_mode(self, mode: PresetMode) -> None:  # type:ignore[override]
+    def set_preset_mode(self, mode: PresetMode) -> None:  # ty: ignore[incompatible-method-override]
         self.perform_action("set_preset_mode", preset_mode=mode)
 
 
@@ -71,13 +71,13 @@ class TeslaHVAC(Climate):
         CAMP = auto()
 
     @override
-    def set_fan_mode(self, mode: FanMode) -> None:  # type:ignore[override]
+    def set_fan_mode(self, mode: FanMode) -> None:  # ty: ignore[incompatible-method-override]
         self.perform_action("set_fan_mode", fan_mode=mode)
 
     @override
-    def set_hvac_mode(self, mode: HVACMode) -> None:  # type:ignore[override]
+    def set_hvac_mode(self, mode: HVACMode) -> None:  # ty: ignore[incompatible-method-override]
         self.perform_action("set_hvac_mode", hvac_mode=mode)
 
     @override
-    def set_preset_mode(self, mode: PresetMode) -> None:  # type:ignore[override]
+    def set_preset_mode(self, mode: PresetMode) -> None:  # ty: ignore[incompatible-method-override]
         self.perform_action("set_preset_mode", preset_mode=mode)

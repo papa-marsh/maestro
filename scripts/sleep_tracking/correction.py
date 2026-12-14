@@ -51,6 +51,8 @@ def send_correction_prompt(target: Person, timestamp: str, *, invalid: bool = Fa
 def request_correction(event: FiredEvent) -> None:
     if target := USER_ID_TO_PERSON.get(event.user_id or ""):
         latest = db.session.query(SleepEvent).order_by(SleepEvent.timestamp.desc()).first()
+        if latest is None:
+            return
         send_correction_prompt(target, latest.timestamp.isoformat())
 
 
