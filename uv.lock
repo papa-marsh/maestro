@@ -423,7 +423,7 @@ dev = [
 [package.metadata]
 requires-dist = [
     { name = "gunicorn", specifier = ">=21,<23" },
-    { name = "hass-maestro", extras = ["postgres", "test"], specifier = ">=0.3" },
+    { name = "hass-maestro", extras = ["postgres", "test"], specifier = ">=0.4" },
     { name = "pychromecast", specifier = ">=14,<15" },
 ]
 

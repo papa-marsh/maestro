@@ -124,7 +124,8 @@ def get_projected_bedtime() -> datetime:
     """Project tonight's bedtime from today's awake time and naps."""
     now = local_now()
     last_event = get_last_event()
-    last_timestamp: datetime = last_event.timestamp.astimezone(now.tzinfo)
+    last_event_time: datetime = last_event.timestamp
+    last_timestamp = last_event_time.astimezone(now.tzinfo)
     wake_windows = get_wake_windows(end=now)
     napping = (
         not last_event.wakeup
@@ -138,7 +139,7 @@ def get_projected_bedtime() -> datetime:
     )
     bedtime = now + TARGET_AWAKE_TIME - get_awake_time(end=now)
     if napping:
-        bedtime += max(EXPECTED_NAP_DURATION - (now - last_timestamp), timedelta())
+        bedtime += max(EXPECTED_NAP_DURATION - (now - last_event_time), timedelta())
     elif not has_napped or now.hour < 11:
         bedtime += EXPECTED_NAP_DURATION
     return bedtime
