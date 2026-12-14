@@ -235,7 +235,6 @@ class ZoneChange(db.Model):  # ty: ignore[unsupported-base]
 ```
 
 - `# ty: ignore[unsupported-base]` on `db.Model` (dynamic base class)
-- Keep `types-sqlalchemy` and `types-flask-sqlalchemy` out of the dev dependencies: they describe older major versions and replace the libraries' own types with `Unknown`
 - `__tablename__` is explicit, `snake_case`, singular
 - `__table_args__: ClassVar = {"extend_existing": True}` required
 - Use `TZDateTime` from `scripts.common.db_types` for timezone-aware datetime columns
